@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🍃 素衣换装 · 随心搭</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f9f3e8 0%, #fff3e0 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+      padding: 16px;
+    }
+
+    .game-container {
+      max-width: 780px;
+      width: 100%;
+      background: rgba(255, 250, 240, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 56px;
+      padding: 24px 20px 30px;
+      box-shadow: 0 25px 40px -10px rgba(0,0,0,0.1), 0 0 0 2px #ffefdb inset;
+      border: 1px solid #ffe6c7;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      color: #4d3622;
+      margin-bottom: 6px;
+      text-shadow: 4px 4px 0 #fadcb9;
+    }
+
+    h1 span {
+      background: #ffffffc7;
+      padding: 4px 16px;
+      border-radius: 60px;
+      font-size: 1rem;
+      color: #7b5e44;
+      font-weight: 500;
+      text-shadow: none;
+      box-shadow: inset 0 1px 3px #fff, 0 3px 0 #e2c3a2;
+    }
+
+    .sub-line {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #9b7e64;
+      font-weight: 500;
+      font-size: 1rem;
+    }
+
+    .dress-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 20px 18px;
+    }
+
+    /* 人物画布区 */
+    .character-box {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-wrapper {
+      background: #f4e5d3;
+      border-radius: 60px 60px 40px 40px;
+      padding: 20px 12px 12px;
+      box-shadow: 0 12px 0 #c8aa8a, 0 8px 20px rgba(95, 60, 30, 0.1);
+      border: 2px solid #eaceb4;
+      transition: transform 0.2s;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      image-rendering: crisp-edges; /* 保持清晰 */
+      border-radius: 28px;
+      background: #fdf3e7;
+      box-shadow: inset 0 0 0 2px #ffe1be, 0 6px 0 #b28b6f;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    canvas:active {
+      transform: scale(0.99);
+    }
+
+    .tag-badge {
+      margin-top: 10px;
+      background: #fff1df;
+      padding: 6px 24px;
+      border-radius: 60px;
+      font-weight: 600;
+      color: #5f3f28;
+      border: 1px solid #eecfaf;
+      box-shadow: inset 0 1px 4px white, 0 3px 0 #dbbc9b;
+      font-size: 1rem;
+    }
+
+    /* 衣服搭配面板 ———— 旁边要搭配的衣服 */
+    .wardrobe-panel {
+      flex: 1 1 260px;
+      background: #fff7eb;
+      border-radius: 48px;
+      padding: 22px 16px;
+      box-shadow: inset 0 2px 6px #fff, 0 10px 0 #d4b595, 0 8px 18px rgba(140, 90, 50, 0.08);
+      border: 2px solid #f5ddc0;
+    }
+
+    .panel-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #563e28;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-left: 6px;
+    }
+
+    .panel-title i {
+      font-size: 1.8rem;
+    }
+
+    .clothes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cloth-card {
+      background: #fcf3e6;
+      border-radius: 40px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 2px solid #eddccb;
+      box-shadow: 0 5px 0 #c8aa8e, inset 0 1px 4px white;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .cloth-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c8aa8e, inset 0 1px 4px white;
+    }
+
+    .cloth-card.selected {
+      border: 3px solid #c29a6b;
+      background: #ffeada;
+      box-shadow: 0 4px 0 #a77b57, inset 0 1px 6px #fff3e0;
+    }
+
+    .color-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 30px;
+      background: #e0d6cc;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 3px 0 #ab8b70;
+      border: 2px solid #fff6ea;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .cloth-info {
+      flex: 1;
+    }
+
+    .cloth-name {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #3b2a1a;
+      line-height: 1.3;
+    }
+
+    .cloth-desc {
+      font-size: 0.8rem;
+      color: #9b7c62;
+      font-weight: 500;
+    }
+
+    .reset-area {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .reset-btn {
+      background: #e7d5c0;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #422f1e;
+      box-shadow: 0 6px 0 #ad8b6f, inset 0 1px 6px #fffcf5;
+      border: 2px solid #ffefdb;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .reset-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #ad8b6f, inset 0 1px 6px #fffcf5;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: #b0957a;
+      text-align: center;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    /* 手机优化 */
+    @media (max-width: 550px) {
+      .game-container { padding: 18px 12px; border-radius: 36px; }
+      h1 { font-size: 1.9rem; }
+      .cloth-name { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <h1>
+    🧸 素衣·搭搭乐
+    <span>换装小铺</span>
+  </h1>
+  <div class="sub-line">👗 点击衣服 · 立刻换装 👚</div>
+
+  <div class="dress-area">
+    <!-- 左边：人物展示 -->
+    <div class="character-box">
+      <div class="canvas-wrapper">
+        <canvas id="characterCanvas" width="600" height="800"></canvas>
+      </div>
+      <div class="tag-badge" id="outfitNameDisplay">✨ 素衣 · 本真 ✨</div>
+    </div>
+
+    <!-- 右边：要搭配的衣服 (旁边) -->
+    <div class="wardrobe-panel">
+      <div class="panel-title">
+        <span>🧺 衣橱</span>
+        <span style="font-size: 1rem; margin-left: auto; opacity: 0.8;">选一套👇</span>
+      </div>
+      <div class="clothes-grid" id="clothesList"></div>
+      
+      <div class="reset-area">
+        <button class="reset-btn" id="resetToPlainBtn">
+          <span>🕊️</span> 回归素衣 <span>🕊️</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    ⭐ 旁边就是你的搭配灵感 · 点一点换新装 ⭐
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- 画布与绘制 ----------
+    const canvas = document.getElementById('characterCanvas');
+    const ctx = canvas.getContext('2d');
+    const outfitNameDisplay = document.getElementById('outfitNameDisplay');
+
+    // 固定尺寸 (600x800)
+    const CW = 600;
+    const CH = 800;
+    canvas.width = CW;
+    canvas.height = CH;
+
+    // ---------- 服装数据 (素衣 + 其他搭配) ----------
+    const clothesDB = [
+      {
+        id: 'plain',
+        name: '素衣 · 本真',
+        emoji: '🤍',
+        desc: '米白棉麻 · 自在',
+        topColor: '#F3EFE6',      // 素衣上衣
+        bottomColor: '#C0B7A8',    // 素衣下装
+        dress: false,
+        pattern: null,
+        accent: null
+      },
+      {
+        id: 'strawberry',
+        name: '草莓甜心',
+        emoji: '🍓',
+        desc: '粉嫩上衣 · 牛仔蓝',
+        topColor: '#FFB7C5',
+        bottomColor: '#5A7DA8',
+        dress: false,
+        pattern: 'dot',
+        accent: '#FF809A'
+      },
+      {
+        id: 'ocean',
+        name: '海洋连衣裙',
+        emoji: '🌊',
+        desc: '清爽海浪 · 一体裙',
+        topColor: '#7EC8E0',
+        bottomColor: '#7EC8E0',   // 连衣裙上下同色
+        dress: true,
+        pattern: 'wave',
+        accent: '#3A9BC0'
+      },
+      {
+        id: 'coolJacket',
+        name: '酷黑工装',
+        emoji: '🖤',
+        desc: '机能夹克 · 卡其裤',
+        topColor: '#3E4C59',
+        bottomColor: '#A68A6B',
+        dress: false,
+        pattern: 'stripe',
+        accent: '#2C3A47'
+      },
+      {
+        id: 'sunflower',
+        name: '向日葵卫衣',
+        emoji: '🌻',
+        desc: '明亮黄 · 温暖',
+        topColor: '#F7D44A',
+        bottomColor: '#6B8C5C',
+        dress: false,
+        pattern: 'sun',
+        accent: '#E09F2C'
+      }
+    ];
+
+    // 当前选中的衣服索引 (默认素衣)
+    let currentOutfitIndex = 0; 
+
+    // ---------- 绘制人物 (基础头、头发、身体根据服装) ----------
+    function drawCharacter(outfit) {
+      ctx.clearRect(0, 0, CW, CH);
+      
+      // 背景柔光 (画布底色已经自带，加一点氛围)
+      
+      // ----- 头部 (固定，所有装扮一样，但素颜可爱) -----
+      // 脖子阴影 (先画)
+      ctx.fillStyle = '#E5C7A2';
+      ctx.beginPath();
+      ctx.ellipse(300, 280, 35, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // 脸部 (肤色)
+      ctx.fillStyle = '#FDE1C2';
+      ctx.shadowColor = '#d9b48f';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      ctx.beginPath();
+      ctx.ellipse(300, 230, 70, 82, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      
+      // 腮红
+      ctx.fillStyle = '#FFB6B6';
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.arc(255, 255, 14, 0, Math.PI*2);
+      ctx.arc(345, 255, 14, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+      
+      // 眼睛
+      ctx.fillStyle = '#3F2C1F';
+      ctx.beginPath();
+      ctx.arc(270, 225, 9, 0, Math.PI*2);
+      ctx.arc(330, 225, 9, 0, Math.PI*2);
+      ctx.fill();
+      // 高光
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(266, 220, 3.5, 0, Math.PI*2);
+      ctx.arc(326, 220, 3.5, 0, Math.PI*2);
+      ctx.fill();
+      
+      // 嘴巴 (微笑)
+      ctx.beginPath();
+      ctx.strokeStyle = '#B35E5E';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(300, 262, 18, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+      
+      // 头发 (简单波波头)
+      ctx.fillStyle = '#4A2E1E';
+      ctx.beginPath();
+      ctx.arc(300, 190, 70, 0, Math.PI, true);
+      ctx.fill();
+      // 刘海
+      ctx.fillStyle = '#3D2618';
+      ctx.beginPath();
+      ctx.ellipse(270, 165, 28, 25, 0, 0, Math.PI*2);
+      ctx.ellipse(330, 165, 28, 25, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#4A2E1E';
+      ctx.beginPath();
+      ctx.arc(300, 170, 42, 0, Math.PI, true);
+      ctx.fill();
+      
+      // 发饰 (素雅小花)
+      ctx.fillStyle = '#F9D9B1';
+      ctx.beginPath();
+      ctx.arc(250, 170, 12, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#FFB882';
+      ctx.beginPath();
+      ctx.arc(245, 165, 6, 0, Math.PI*2);
+      ctx.fill();
+
+      // ----- 身体部分 (根据服装绘制) -----
+      const top = outfit.topColor;
+      const bottom = outfit.bottomColor;
+      const isDress = outfit.dress;
+      
+      // 画脖子/肩膀过渡
+      ctx.fillStyle = '#FDE1C2';
+      ctx.beginPath();
+      ctx.rect(270, 290, 60, 30);
+      ctx.fill();
+      
+      if (isDress) {
+        // 连衣裙 —— 一体式梯形
+        ctx.fillStyle = top;
+        ctx.shadowColor = '#b0a090';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.beginPath();
+        ctx.moveTo(210, 310);   // 左肩
+        ctx.lineTo(390, 310);    // 右肩
+        ctx.lineTo(430, 540);    // 裙摆右下
+        ctx.lineTo(170, 540);    // 裙摆左下
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // 裙摆装饰线
+        ctx.strokeStyle = '#ffffff90';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(175, 530);
+        ctx.lineTo(425, 530);
+        ctx.stroke();
+        
+        // 腰带/装饰
+        ctx.fillStyle = outfit.accent || '#B28B6B';
+        ctx.beginPath();
+        ctx.rect(230, 410, 140, 14);
+        ctx.fill();
+        
+        // 加一点图案
+        if (outfit.pattern === 'wave') {
+          ctx.fillStyle = '#A1D9E6';
+          ctx.globalAlpha = 0.5;
+          for (let i=0; i<5; i++) {
+            ctx.beginPath();
+            ctx.arc(250 + i*35, 480, 12, 0, Math.PI*2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1.0;
+        }
+      } else {
+        // 分体：上衣 + 下装
+        // 上衣 (矩形)
+        ctx.fillStyle = top;
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.beginPath();
+        ctx.rect(215, 310, 170, 120);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // 上衣细节 (领口)
+        ctx.fillStyle = '#FDE1C2';
+        ctx.beginPath();
+        ctx.ellipse(300, 320, 30, 16, 0, 0, Math.PI*2);
+        ctx.fill();
+        
+        // 下装 (裤子/裙子)
+        ctx.fillStyle = bottom;
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+        ctx.beginPath();
+        ctx.rect(220, 430, 160, 100);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // 腰带
+        ctx.fillStyle = '#9C7E5E';
+        ctx.beginPath();
+        ctx.rect(220, 425, 160, 12);
+        ctx.fill();
+        
+        // 图案/装饰
+        if (outfit.pattern === 'dot') {
+          ctx.fillStyle = '#FFFFFFB0';
+          ctx.beginPath();
+          ctx.arc(270, 370, 8, 0, Math.PI*2);
+          ctx.arc(330, 370, 8, 0, Math.PI*2);
+          ctx.arc(300, 390, 8, 0, Math.PI*2);
+          ctx.fill();
+        } else if (outfit.pattern === 'stripe') {
+          ctx.strokeStyle = '#262F38';
+          ctx.lineWidth = 8;
+          for (let i=0; i<3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(240, 350 + i*25);
+            ctx.lineTo(360, 350 + i*25);
+            ctx.stroke();
+          }
+        } else if (outfit.pattern === 'sun') {
+          ctx.fillStyle = '#E68A2E';
+          ctx.beginPath();
+          ctx.arc(300, 370, 18, 0, Math.PI*2);
+          ctx.fill();
+          for (let ang=0; ang<8; ang++) {
+            let rad = ang * Math.PI/4;
+            let dx = Math.cos(rad)*26;
+            let dy = Math.sin(rad)*26;
+            ctx.beginPath();
+            ctx.moveTo(300+dx*0.5, 370+dy*0.5);
+            ctx.lineTo(300+dx*1.2, 370+dy*1.2);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#E68A2E';
+            ctx.stroke();
+          }
+        }
+      }
+      
+      // 手臂 (两边)
+      ctx.fillStyle = '#FDE1C2';
+      ctx.shadowBlur = 0;
+      // 左臂
+      ctx.beginPath();
+      ctx.ellipse(200, 360, 24, 40, -0.2, 0, Math.PI*2);
+      ctx.fill();
+      // 右臂
+      ctx.beginPath();
+      ctx.ellipse(400, 360, 24, 40, 0.2, 0, Math.PI*2);
+      ctx.fill();
+      
+      // 手
+      ctx.fillStyle = '#F5D0B0';
+      ctx.beginPath();
+      ctx.arc(190, 400, 14, 0, Math.PI*2);
+      ctx.arc(410, 400, 14, 0, Math.PI*2);
+      ctx.fill();
+      
+      // 腿部 (简单)
+      ctx.fillStyle = '#E0C3A0';
+      ctx.beginPath();
+      ctx.rect(255, 530, 30, 100);
+      ctx.rect(315, 530, 30, 100);
+      ctx.fill();
+      
+      // 鞋子
+      ctx.fillStyle = '#7D6B5A';
+      ctx.beginPath();
+      ctx.ellipse(270, 640, 24, 14, 0, 0, Math.PI*2);
+      ctx.ellipse(330, 640, 24, 14, 0, 0, Math.PI*2);
+      ctx.fill();
+      
+      // 加一点可爱的光晕
+      ctx.shadowBlur = 0;
+    }
+
+    // ---------- 更新界面: 绘制 + 高亮 + 显示名称 ----------
+    function applyOutfit(index) {
+      const outfit = clothesDB[index];
+      currentOutfitIndex = index;
+      drawCharacter(outfit);
+      outfitNameDisplay.textContent = `✨ ${outfit.name} ✨`;
+      
+      // 更新卡片选中样式
+      const cards = document.querySelectorAll('.cloth-card');
+      cards.forEach((card, i) => {
+        if (i === index) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    }
+
+    // ---------- 渲染右侧衣服列表 (旁边要搭配的衣服) ----------
+    const clothesListEl = document.getElementById('clothesList');
+    
+    function renderClothesPanel() {
+      let html = '';
+      clothesDB.forEach((item, idx) => {
+        const previewStyle = `background: ${item.topColor}; background: linear-gradient(145deg, ${item.topColor}, ${item.bottomColor});`;
+        const selectedClass = (idx === currentOutfitIndex) ? 'selected' : '';
+        html += `
+          <div class="cloth-card ${selectedClass}" data-index="${idx}">
+            <div class="color-preview" style="background: ${item.topColor}; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 0 #ab8b70, 0 0 0 2px ${item.accent || '#ddc3a5'};">${item.emoji}</div>
+            <div class="cloth-info">
+              <div class="cloth-name">${item.name}</div>
+              <div class="cloth-desc">${item.desc}</div>
+            </div>
+          </div>
+        `;
+      });
+      clothesListEl.innerHTML = html;
+      
+      // 绑定点击事件
+      document.querySelectorAll('.cloth-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const index = parseInt(card.dataset.index, 10);
+          if (!isNaN(index)) {
+            applyOutfit(index);
+          }
+        });
+      });
+    }
+
+    // 重置为素衣 (索引0)
+    function resetToPlain() {
+      applyOutfit(0);
+    }
+
+    // ---------- 初始化 ----------
+    function init() {
+      renderClothesPanel();
+      // 初始绘制素衣
+      drawCharacter(clothesDB[0]);
+      outfitNameDisplay.textContent = `✨ ${clothesDB[0].name} ✨`;
+      
+      // 重置按钮
+      document.getElementById('resetToPlainBtn').addEventListener('click', resetToPlain);
+      
+      // 点击画布也可以随机换装? 但不需要，不过加点小彩蛋: 双击画布回到素衣（可选）
+      canvas.addEventListener('dblclick', () => {
+        resetToPlain();
+      });
+    }
+
+    init();
+
+    // 确保画布在窗口大小变化时显示正常 (CSS控制尺寸)
+    // 加一个重绘保险 (防止偶尔丢失)
+    window.addEventListener('resize', () => {
+      // 无需重绘，但保留保险
+      drawCharacter(clothesDB[currentOutfitIndex]);
+    });
+    
+  })();
+</script>
+</body>
+</html>
